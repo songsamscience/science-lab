@@ -147,6 +147,14 @@ a.sr:focus-visible{position:fixed;left:12px;top:10px;z-index:60;width:auto;heigh
 .stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:24px;padding-top:18px;border-top:1px dashed var(--line-2);max-width:32em}
 .stats div{font-size:13px;font-weight:500;color:var(--ink-3)}
 .stats b{display:block;font-size:22px;color:var(--ink);font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+/* 사이트 주소 줄 (첫 화면) — 학생에게 칠판에 적어 주는 짧은 주소 */
+.site-addr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:16px;max-width:32em}
+.site-addr-label{font-size:13px;font-weight:600;color:var(--ink-3)}
+.site-addr-url{font-size:clamp(16px,1.6vw,18px);font-weight:800;color:var(--blue-deep);text-decoration:none;letter-spacing:-.01em;
+  background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%);padding:0 .08em}
+.site-addr-url:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1.5px}
+.site-addr-acts{display:inline-flex;gap:2px;margin-left:-4px}
+.foot-addr a{font-weight:600;color:var(--ink-2)}
 .notice{display:flex;gap:8px;align-items:flex-start;margin-top:14px;max-width:36em;padding:10px 14px;border-radius:var(--r-2);font-size:14px;font-weight:500;color:var(--ink);background:color-mix(in srgb,var(--s5) var(--mix),transparent);border:1px dashed color-mix(in srgb,var(--s5) 55%,transparent)}
 .notice svg{width:18px;height:18px;flex:none;margin-top:2px;color:var(--s5)}
 .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:16px}

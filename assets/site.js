@@ -63,7 +63,7 @@
   }
 
   /* ── 3. QR 창: 라이브러리는 처음 열 때만 불러온다 ── */
-  var qrLib = null, qrUrl = '', lastFocus = null;
+  var qrLib = null, qrUrl = '', qrCopyText = '', lastFocus = null;
   function loadQR() {
     if (qrLib) return qrLib;
     qrLib = new Promise(function (ok, fail) {
@@ -80,12 +80,14 @@
     lastFocus = null;
     if (f && f.focus && d.contains(f)) f.focus();
   }
-  function openQR(title, url) {
+  /* show: 보이는 주소·복사할 주소(짧은 주소). QR은 늘 실제 주소(url)로 그린다 — 한글 주소는 QR 라이브러리가 바이트로 못 바꾼다 */
+  function openQR(title, url, show) {
     if (!dlg) return;
     if (!dlg.open) lastFocus = d.activeElement;
     qrUrl = url;
+    qrCopyText = show || url;
     $('#qrTitle').textContent = title;
-    $('#qrUrl').textContent = url;
+    $('#qrUrl').textContent = show ? show.replace(/^https?:\/\//, '') : url;
     var box = $('#qrBox');
     box.innerHTML = '';
     loadQR().then(function (qrcode) {
@@ -128,11 +130,15 @@
     });
     var qc = $('#qrClose'), qy = $('#qrCopy');
     if (qc) qc.addEventListener('click', closeQR);
-    if (qy) qy.addEventListener('click', function () { copy(qrUrl); });
+    if (qy) qy.addEventListener('click', function () { copy(qrCopyText || qrUrl); });
   }
   var share = $('#shareHub');
   if (share) share.addEventListener('click', function () {
-    openQR(share.getAttribute('data-title') || d.title, share.getAttribute('data-url') || location.href.split('#')[0]);
+    openQR(share.getAttribute('data-title') || d.title, share.getAttribute('data-url') || location.href.split('#')[0], share.getAttribute('data-show'));
+  });
+  d.addEventListener('click', function (e) {          /* 주소 복사 단추(첫 화면 사이트 주소) */
+    var b = e.target.closest && e.target.closest('[data-copy-url]');
+    if (b) { e.preventDefault(); copy(b.getAttribute('data-copy-url')); }
   });
   d.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.lab [data-act]');
@@ -210,7 +216,13 @@
     flist.innerHTML = hit.length ? hit.slice(0, 8).map(itemHTML).join('')
       : '<li class="find-empty">「' + esc(input.value.trim()) + '」에 맞는 실험이 없어요. 다른 낱말로 찾아보세요.</li>';
   }
-  if (input) { input.addEventListener('input', renderFinder); input.addEventListener('search', renderFinder); }
+  if (input) {
+    input.addEventListener('input', renderFinder); input.addEventListener('search', renderFinder);
+    /* ?q=낱말 로 열면 찾기 칸을 채워 둔다 (교사용 실험실의 「학생에게 보내기」가 검색어를 넘길 때) */
+    var q0 = '';
+    try { q0 = new URLSearchParams(location.search).get('q') || ''; } catch (e) {}
+    if (q0) { input.value = q0; renderFinder(); }
+  }
 
   /* ── 5. 시트 연동: 링크 모음 시트의 「제작중」·편집일을 따르고, 시트에만 있는 실험을 보여 준다.
         단원은 번호가 아니라 학년 + 단원 이름으로 맞춘다(중3 운동과 에너지가 시트에는 「5.운동과 에너지」).
