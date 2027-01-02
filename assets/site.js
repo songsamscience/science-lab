@@ -242,9 +242,18 @@
   }
   function pad(n) { n = +n; return (n < 10 ? '0' : '') + n; }
   function normName(s) { return String(s || '').replace(/^\s*\d+\s*[.)]?\s*/, '').replace(/[\s·⋅ㆍ•‧・]/g, '').toLowerCase(); }
+  /* 시트 칸은 자리가 아니라 칸 이름으로 찾는다 — 칸이 늘거나 순서가 바뀌어도 읽힌다 */
+  function sheetCols(rows){
+    var h = (rows[0] || []).map(function(x){ return String(x).replace(/\s/g, ''); });
+    var at = [/^학년/, /^단원/, /^실험명/, /^주소/, /^편집일/].map(function(re, i){
+      for (var k = 0; k < h.length; k++) if (re.test(h[k])) return k;
+      return i;
+    });
+    return rows.slice(1).map(function(r){ return at.map(function(k){ return r[k]; }); });
+  }
   function sheetRows(text) {
     var out = [];
-    parseCSV(text.replace(/^﻿/, '')).slice(1).forEach(function (r) {
+    sheetCols(parseCSV(text.replace(/^﻿/, ''))).forEach(function (r) {
       var m = /github\.io\/([^\/?#\s]+)/.exec(r[3] || '');
       if (!m) return;
       var dd = /(\d{4})\D+(\d{1,2})\D+(\d{1,2})/.exec(r[4] || '');
